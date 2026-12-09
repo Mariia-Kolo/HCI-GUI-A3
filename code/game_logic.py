@@ -1,10 +1,10 @@
-"""GUI-independent rules and state for the card game 21."""
+"""game rules and state for 21"""
 
 import random
 
 
 class Game21:
-    """Manage a round and expose hands, totals and turn state to a GUI."""
+    """run a round and share its hands and state with the gui"""
 
     PLAYER = "player"
     DEALER = "dealer"
@@ -14,14 +14,14 @@ class Game21:
     ROUND_OVER = "round_over"
 
     def __init__(self):
-        """Create the game and start a round with two cards in each hand."""
+        """start a new round with two cards in each hand"""
         self.new_round()
 
     def new_round(self):
-        """Shuffle a new deck, reset round state, and deal both opening hands.
+        """start a new round and deal the opening hands.
 
-        ``deck_position`` tracks the next card in the shuffled ``deck``.
-        Hands, turn, result and dealer reveal state are reset.
+        ``deck_position`` points to the next card. this also resets the hands
+        the turn the result and the dealer card reveal.
         """
         self.deck = self.create_deck()
         random.shuffle(self.deck)
@@ -37,10 +37,10 @@ class Game21:
         self.deal_initial_cards()
 
     def deal_initial_cards(self):
-        """Deal two cards to each hand, player first.
+        """deal two cards to each hand. the player gets cards first.
 
-        ``new_round`` calls this automatically. Repeated calls are a no-op
-        once either hand has cards.
+        ``new_round`` calls this. calling it again does nothing once either
+        hand has cards.
         """
         if self.player_hand or self.dealer_hand:
             return
@@ -49,13 +49,16 @@ class Game21:
         self.dealer_hand = [self.draw_card(), self.draw_card()]
 
     def create_deck(self):
-        """Return 52 unique rank-and-suit card strings; the deck is not shuffled."""
+        """make 52 different cards. this method does not shuffle them"""
         ranks = ["A"] + [str(number) for number in range(2, 11)] + ["J", "Q", "K"]
         suits = ["♠", "♥", "♦", "♣"]
         return [f"{rank}{suit}" for rank in ranks for suit in suits]
 
     def draw_card(self):
-        """Return the next card and advance ``deck_position``; raise if empty."""
+        """return the next card and move ``deck_position`` forward.
+
+        raise an error if there are no cards left.
+        """
         if self.deck_position >= len(self.deck):
             raise RuntimeError("The deck is empty.")
 
@@ -64,10 +67,10 @@ class Game21:
         return card
 
     def card_value(self, card):
-        """Score card string ``card``: numbers as marked, faces as 10, Ace as 11.
+        """get the value of card ``card``.
 
-        ``hand_total`` lowers an Ace to 1 when needed to keep the hand at or
-        below 21.
+        number cards keep their value. j q and k are worth 10. an ace starts
+        at 11. ``hand_total`` can lower it to 1.
         """
         rank = card[:-1]
 
@@ -78,10 +81,10 @@ class Game21:
         return int(rank)
 
     def hand_total(self, hand):
-        """Return the best total for list ``hand``, lowering Aces as needed.
+        """get the best total for the cards in ``hand``.
 
-        Start with each Ace at 11, then subtract 10 per Ace while the total is
-        over 21. This handles hands containing several Aces.
+        count each ace as 11 first. if the hand is over 21 lower an ace by 10.
+        repeat for more aces until the hand is safe or there are no aces left.
         """
         total = sum(self.card_value(card) for card in hand)
         aces = sum(1 for card in hand if card[:-1] == "A")
@@ -93,10 +96,11 @@ class Game21:
         return total
 
     def player_hit(self):
-        """Draw and return one card during the player's turn, else return None.
+        """give the player a card during their turn.
 
-        A bust reveals the dealer card and resolves the round immediately.
-        The returned card lets the GUI update its display.
+        return the card so the gui can show it. return None if it is not the
+        player's turn. if the player busts reveal the dealer card and end the
+        round.
         """
         if self.round_state != self.PLAYER_TURN or self.current_turn != self.PLAYER:
             return None
@@ -111,13 +115,14 @@ class Game21:
         return card
 
     def player_total(self):
-        """Return the best total for ``player_hand``."""
+        """get the best total for the player's hand"""
         return self.hand_total(self.player_hand)
 
     def visible_dealer_hand(self):
-        """Return a display-safe copy of the dealer hand, masking its first card.
+        """return the dealer cards that are ok to show.
 
-        The full hand is returned after ``dealer_hidden_revealed`` is set.
+        show ?? for the first card until ``dealer_hidden_revealed`` is true.
+        return a copy so the gui cannot change the real hand.
         """
         if not self.dealer_hand:
             return []
@@ -126,23 +131,23 @@ class Game21:
         return ["??", *self.dealer_hand[1:]]
 
     def dealer_total(self):
-        """Return a GUI-safe total, excluding the first card until reveal."""
+        """get the dealer total to show. leave out the hidden card until reveal"""
         if not self.dealer_hidden_revealed:
             return self.hand_total(self.dealer_hand[1:])
         return self.hand_total(self.dealer_hand)
 
     def reveal_dealer_card(self):
-        """Reveal the first dealer card only on the dealer turn or after a round.
+        """show the first dealer card on the dealer turn.
 
-        A call during the player's turn has no effect.
+        calling this during the player's turn does nothing.
         """
         if self.current_turn == self.DEALER or self.round_state == self.ROUND_OVER:
             self.dealer_hidden_revealed = True
 
     def player_stand(self):
-        """Stand, reveal the dealer card, play the dealer hand and resolve.
+        """end the player's turn and play the dealer hand.
 
-        Return True if accepted, otherwise False when it is no longer the
+        return True if the stand worked. return False if it is not the
         player's turn.
         """
         if self.round_state != self.PLAYER_TURN or self.current_turn != self.PLAYER:
@@ -156,7 +161,7 @@ class Game21:
         return True
 
     def play_dealer_turn(self):
-        """On the dealer turn, draw below 17 and stand at 17, including soft 17."""
+        """the dealer draws below 17 and stands at 17 including soft 17"""
         if self.round_state != self.DEALER_TURN or self.current_turn != self.DEALER:
             return
 
@@ -164,11 +169,11 @@ class Game21:
             self.dealer_hand.append(self.draw_card())
 
     def decide_winner(self):
-        """Store and return the result; repeated calls return the same result.
+        """work out the winner and save the result.
 
-        A player bust can resolve immediately. Otherwise compare both full
-        hands after the dealer turn, then reveal the dealer card and end the
-        round.
+        a player bust ends the round right away. otherwise compare both hands
+        after the dealer turn. show the hidden card and end the round. calling
+        this again returns the saved result.
         """
         if self.round_state == self.ROUND_OVER:
             return self.round_result
