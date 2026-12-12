@@ -1,8 +1,7 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout
 from PyQt6.QtCore import Qt
 import sys
 
-# this project should use a modular approach - try to keep UI logic and game logic separate
 from game_logic import Game21
 
 class MainWindow(QMainWindow):
@@ -19,42 +18,98 @@ class MainWindow(QMainWindow):
         self.initUI()
 
     def initUI(self):
-        # Create and arrange widgets and layout. Remove pass when complete.
-        pass
-        # TODO: Dealer Section with cards
+        #creating and arranging all the widgets and layout
+        mainLayout = QVBoxLayout() #main vertical layout
 
-        # TODO: Player Section with cards
+        centralMainWidget = QWidget() #main widget to hold all the widgets
+        centralMainWidget.setLayout(mainLayout) #set layout for main widget
+        self.setCentralWidget(centralMainWidget) #add main widget to window
+        
+        #Dealer Section with cards
+        self.dealerCardsLayout = QHBoxLayout() #horizontal layout for dealers cards section
+        dealerLabel =  QLabel("Dealer") #label of section
 
-        #  TODO: Buttons for hit, stand, new round
+        self.dealerTotalScoreLabel  = QLabel("Dealer Total: 0") #display dealer score
 
-        #  TODO: Feedback
+        #Player Section with cards
+        self.playerCardsLayout = QHBoxLayout() #horizontal layout for players cards section
+        playerLabel = QLabel("Player") #label of section
+        self.playerTotalScoreLabel = QLabel("Player Total: 0") #display player score
 
-        #  TODO: Add widgets to layout
+        #Buttons for hit, stand, new round
+        buttonsLayout = QHBoxLayout() #horizontal layout for buttons
+        self.hitButton = QPushButton("Hit") #take another card
+        self.standButton = QPushButton("Stand") #button to finish turn
+        self.newRoundButton = QPushButton("New Round") #start new round
 
-        #  TODO: Trigger a new layout with a new round
+        #add button widgets to horizontal layout
+        buttonsLayout.addWidget(self.hitButton) #Hit
+        buttonsLayout.addWidget(self.standButton) #stand
+        buttonsLayout.addWidget(self.newRoundButton) #New Round
+
+        #сonnecting buttons to their methods 
+        self.hitButton.clicked.connect(self.on_hit) #Hit
+        self.standButton.clicked.connect(self.on_stand) #stand
+        self.newRoundButton.clicked.connect(self.on_new_round) #New Round
+
+        #Feedback - displays messages and results 
+        self.feedbackLabel = QLabel("Your turn")
+
+        #Add widgets to main layout      
+        #Dealer label, cards and total score label
+        mainLayout.addWidget(dealerLabel)
+        mainLayout.addLayout(self.dealerCardsLayout)
+        mainLayout.addWidget(self.dealerTotalScoreLabel)
+
+        #Player label, cards and total score label
+        mainLayout.addWidget(playerLabel)
+        mainLayout.addLayout(self.playerCardsLayout)
+        mainLayout.addWidget(self.playerTotalScoreLabel)
+
+        #adding horizontal layout with buttons
+        mainLayout.addLayout(buttonsLayout)
+        #feedback label
+        mainLayout.addWidget(self.feedbackLabel)
+
+
+        #prepare new layout for round
+        self.new_round_setup()
+
 
 
     # BUTTON ACTIONS
 
+    #Hit method - takes another card and updates the score
     def on_hit(self):
         # Player takes a card
         card = self.game.player_hit()
-        self.add_card(self.playerCardsLayout, card)
+        #check if player actually received card 
+        if card is None:
+           return
 
+        self.add_card(self.playerCardsLayout, card) #add card to player 
+            #Update player total score after new card
+        self.playerTotalScoreLabel.setText(f"Player Total: {self.game.player_total()}")
+
+        #if player goes over 21 score
         if self.game.player_total() > 21:
-          # TODO: what should happen if a player goes over 21? Remove pass when complete
-          pass
+           self.update_dealer_cards(full=True)#display all dealer cards 
+           self.end_round() #end round
 
+      #Stand - ends players turn and reveals dealers cards 
     def on_stand(self):
-        # TODO: Player ends turn; dealer reveals their hidden card and plays. Remove pass when complete
-        pass
+        if self.game.player_stand():
+            self.update_dealer_cards(full=True) #display all dealer cards 
+            self.end_round()
 
+     #New Round - start new round and setup new one 
     def on_new_round(self):
-        self.game.new_round()
-        self.new_round_setup()
+        self.game.new_round() #start new round 
+        self.new_round_setup() #new round setup 
 
     # HELPER METHODS
 
+       #Clear layout
     def clear_layout(self, layout):
         # Remove all widgets from a layout
         while layout.count():
@@ -63,12 +118,14 @@ class MainWindow(QMainWindow):
             if widget:
                 widget.deleteLater()
 
+        #Add card
     def add_card(self, layout, card_text):
         # Create a QLabel showing the card value and add it to the chosen layout.
         label = QLabel(card_text)
         layout.addWidget(label)
         label.setProperty("card", True)
 
+      #Update dealer cards
     def update_dealer_cards(self, full=False):
         # Show dealer cards; hide the first card until revealed
         self.clear_layout(self.dealerCardsLayout)
@@ -79,29 +136,38 @@ class MainWindow(QMainWindow):
             else:
                 self.add_card(self.dealerCardsLayout, card)
 
-        # TODO: update relevant labels in response to dealer actions. Remove pass when complete
-        if full:
-            pass
-        else:
-            pass
+        #update dealer total score label
+        self.dealerTotalScoreLabel.setText(f"Dealer Total: {self.game.dealer_total()}")
 
     def new_round_setup(self):
-        # TODO: Prepare a fresh visual layout
+        #clear player cards from previous round
+        self.clear_layout(self.playerCardsLayout)
 
-        # TODO: update relevant labels (reset dealer and player totals)
+        #update player total score and feedback
+        self.playerTotalScoreLabel.setText(f"Player Total: {self.game.player_total()}")
+        self.feedbackLabel.setText("Your turn")
 
-        # TODO: display new cards for dealers and players
+        #update dealer cards
+        self.update_dealer_cards()
+  
+         #add each of players card to player layout 
+        for card in self.game.player_hand:
+            self.add_card(self.playerCardsLayout, card)
 
-        # TODO: enable buttons for Stand and Hit - Remove pass when complete
-        pass
+        #enable hit and stand buttons
+        self.hitButton.setEnabled(True)
+        self.standButton.setEnabled(True)
 
 
     def end_round(self):
-        # TODO: Disable button actions after the round ends. Remove pass when complete
-        pass
+        #disable hit and stand buttons after end of round
+        self.hitButton.setEnabled(False)
+        self.standButton.setEnabled(False)
+
+         #display game result after end 
+        self.feedbackLabel.setText(self.game.round_result)
 
 
-# complete
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
