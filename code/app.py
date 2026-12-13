@@ -23,25 +23,35 @@ class MainWindow(QMainWindow):
         mainLayout = QVBoxLayout() #main vertical layout
 
         centralMainWidget = QWidget() #main widget to hold all the widgets
+        centralMainWidget.setObjectName("centralMainWidget")# Allows styling 
         centralMainWidget.setLayout(mainLayout) #set layout for main widget
         self.setCentralWidget(centralMainWidget) #add main widget to window
         
         #Dealer Section with cards
         self.dealerCardsLayout = QHBoxLayout() #horizontal layout for dealers cards section
         dealerLabel =  QLabel("Dealer") #label of section
+        dealerLabel.setObjectName("sectionTitle")
 
         self.dealerTotalScoreLabel  = QLabel("Dealer Total: 0") #display dealer score
+        self.dealerTotalScoreLabel.setObjectName("totalLabel")
 
         #Player Section with cards
         self.playerCardsLayout = QHBoxLayout() #horizontal layout for players cards section
         playerLabel = QLabel("Player") #label of section
+        playerLabel.setObjectName("sectionTitle")
         self.playerTotalScoreLabel = QLabel("Player Total: 0") #display player score
+        self.playerTotalScoreLabel.setObjectName("totalLabel")
 
         #Buttons for hit, stand, new round
         buttonsLayout = QHBoxLayout() #horizontal layout for buttons
         self.hitButton = QPushButton("Hit") #take another card
         self.standButton = QPushButton("Stand") #button to finish turn
         self.newRoundButton = QPushButton("New Round") #start new round
+
+        # Styling
+        self.hitButton.setObjectName("hitButton")
+        self.standButton.setObjectName("standButton")
+        self.newRoundButton.setObjectName("newRoundButton")
 
         #add button widgets to horizontal layout
         buttonsLayout.addWidget(self.hitButton) #Hit
@@ -55,6 +65,7 @@ class MainWindow(QMainWindow):
 
         #Feedback - displays messages and results 
         self.feedbackLabel = QLabel("Your turn")
+        self.feedbackLabel.setObjectName("feedbackLabel")
 
         #Add widgets to main layout      
         #Dealer label, cards and total score label
@@ -128,7 +139,7 @@ class MainWindow(QMainWindow):
         if card_text=="??":
             label.setProperty("faceDown", True)#hidden 
             card_back=QPixmap("assets/icons/Cardback.jpg")#Reference image: https://www.pinterest.com/designolohic/playing-card-back-designs/
-            card_back= card_back.scaledToWidth(72)
+            card_back= card_back.scaledToWidth(72)#Kepeps image in shape
             label.setPixmap(card_back)
         elif card_text[-1] in "♥♦":
             label.setProperty("redSuit", True)#hearts an diamond styling
