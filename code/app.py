@@ -65,7 +65,7 @@ class MainWindow(QMainWindow):
 
         #Feedback - displays messages and results 
         self.feedbackLabel = QLabel("Your turn")
-        self.feedbackLabel.setObjectName("feedbackLabel")
+        self.feedbackLabel.setObjectName("feedbackLabel")#Style fedback Label
 
         #Add widgets to main layout      
         #Dealer label, cards and total score label
@@ -86,6 +86,9 @@ class MainWindow(QMainWindow):
 
         #prepare new layout for round
         self.new_round_setup()
+
+        self.feedbackLabel.setObjectName("feedbackLabel")#Styles banner
+        self.feedbackLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)#Align the message to center
 
 
 
@@ -166,7 +169,7 @@ class MainWindow(QMainWindow):
 
         #update player total score and feedback
         self.playerTotalScoreLabel.setText(f"Player Total: {self.game.player_total()}")
-        self.feedbackLabel.setText("Your turn")
+        self.show_feedback("Your turn")#Call method show_feedback
 
         #update dealer cards
         self.update_dealer_cards()
@@ -179,6 +182,12 @@ class MainWindow(QMainWindow):
         self.hitButton.setEnabled(True)
         self.standButton.setEnabled(True)
 
+        #ShortCuts
+        self.hitButton.setShortcut("ctrl + H")#Hit button shortcut
+        self.standButton.setShortcut("ctrl + S")#Stand button shortcut
+        self.newRoundButton.setShortCut("ctrl + N")#new Round button shortcut
+        
+
 
     def end_round(self):
         #disable hit and stand buttons after end of round
@@ -186,9 +195,11 @@ class MainWindow(QMainWindow):
         self.standButton.setEnabled(False)
 
          #display game result after end 
-        self.feedbackLabel.setText(self.game.round_result)
+        self.show_feedback(self.game.round_result)#Changed from setText to call method show_feedback 
 
-    def show_feedback(self,message):
+
+
+    def show_feedback(self,message):#Allows different messages to display based on the result
         if("Player wins" in message):#Player Win Design
             self.feedbackLabel.setText(f"✔ {message}")
             self.feedbackLabel.setStyleSheet("background-color: #FFC857; color: #0B1F3A; border: 3px solid #FFF8F0;")

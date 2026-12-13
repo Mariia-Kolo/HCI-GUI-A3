@@ -52,7 +52,9 @@ QPushButton#newRoundButton:pressed {
     background-color: #2C4F85;
 }
 
-QPushButton:disabled {
+QPushButton:disabled ,/*Disabled Buttons*/
+QPushButton#hitButton:disabled,
+QPushButton#standButton:disabled{
     background-color: #3A4C66;
     color: #C9D2E0;
     border: 2px dashed #6C7E99;
@@ -68,29 +70,4 @@ QLabel#feedbackLabel {
     font-weight: bold;
     padding: 10px;
     border-radius: 10px;
-    qproperty-alignment: AlignCenter;   /*Centre the text*/
-}
-
-QLabel#feedbackLabel[result="turn"] {
-    background-color: #FFF8F0;
-    color: #0B1F3A;
-    border: 2px solid #FFF8F0;
-}
-
-QLabel#feedbackLabel[result="win"] {
-    background-color: #FFC857;
-    color: #0B1F3A;
-    border: 3px solid #FFF8F0;
-}
-
-QLabel#feedbackLabel[result="lose"] {
-    background-color: #B3261E;
-    color: #FFFFFF;
-    border: 3px solid #FFFFFF;
-}
-
-QLabel#feedbackLabel[result="push"] {
-    background-color: #9DB0C9;
-    color: #0B1F3A;
-    border: 3px dashed #FFF8F0;
 }
