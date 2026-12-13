@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon, QPixmap
 import sys
 
 from game_logic import Game21
@@ -126,6 +127,9 @@ class MainWindow(QMainWindow):
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)#Centres text
         if card_text=="??":
             label.setProperty("faceDown", True)#hidden 
+            card_back=QPixmap("assets/icons/Cardback.jpg")#Reference image: https://www.pinterest.com/designolohic/playing-card-back-designs/
+            card_back= card_back.scaledToWidth(72)
+            label.setPixmap(card_back)
         elif card_text[-1] in "♥♦":
             label.setProperty("redSuit", True)#hearts an diamond styling
         layout.addWidget(label)
