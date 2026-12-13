@@ -171,7 +171,8 @@ class MainWindow(QMainWindow):
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-
+    with open("assets/style.qss", "r") as f:
+        app.setStyleSheet(f.read()) 
     # macOS only fix for icons appearing
     app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
 

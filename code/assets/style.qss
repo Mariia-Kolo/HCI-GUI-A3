@@ -1,0 +1,7 @@
+QMainWindow{
+    background-color: #0B1F3A;
+}
+QLabel{
+    color: FFF8F0;
+    font-size: 20px;
+}
