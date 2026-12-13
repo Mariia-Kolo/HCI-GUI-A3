@@ -122,8 +122,14 @@ class MainWindow(QMainWindow):
     def add_card(self, layout, card_text):
         # Create a QLabel showing the card value and add it to the chosen layout.
         label = QLabel(card_text)
-        layout.addWidget(label)
         label.setProperty("card", True)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)#Centres text
+        if card_text=="??":
+            label.setProperty("faceDown", True)#hidden 
+        elif card_text[-1] in "♥♦":
+            label.setProperty("redSuit", True)#hearts an diamond styling
+        layout.addWidget(label)
+
 
       #Update dealer cards
     def update_dealer_cards(self, full=False):

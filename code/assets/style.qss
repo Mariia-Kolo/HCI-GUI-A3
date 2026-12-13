@@ -1,7 +1,63 @@
-QMainWindow{
+QMainWindow, QWidget#centalMainWidget{
     background-color: #0B1F3A;
 }
 QLabel{
-    color: FFF8F0;
+    color: #FFF8F0;
+    font-family:"Arial";
     font-size: 20px;
+}
+QLabel#sectionTitle {/*Section Title*/
+    color: #FFC857;
+    font-size: 26px;
+    font-weight: bold;
+    padding-top: 6px;
+}
+QLabel#totalLabel {/*Score board*/
+    font-size: 22px;
+    font-weight: bold;
+    padding-bottom: 6px;
+}
+/*Buttons*/
+QPushButton {
+    font-family: "Arial";
+    font-size: 20px;
+    font-weight: bold;
+    min-height: 48px;
+    padding: 6px 18px;
+    border-radius: 10px;
+}
+QPushButton#hitButton, QPushButton#standButton {
+    background-color: #FFC857;
+    color: #0B1F3A;
+    border: 2px solid #FFC857;
+}
+QPushButton#hitButton:hover, QPushButton#standButton:hover {
+    background-color: #FFD98A;
+}
+
+QPushButton#hitButton:pressed, QPushButton#standButton:pressed {
+    background-color: #E0A800;
+}
+QPushButton#newRoundButton {
+    background-color: #0B1F3A;
+    color: #FFF8F0;
+    border: 2px solid #FFF8F0;
+}
+
+QPushButton#newRoundButton:hover {
+    background-color: #1E3A66;
+}
+
+QPushButton#newRoundButton:pressed {
+    background-color: #2C4F85;
+}
+
+QPushButton:disabled {
+    background-color: #3A4C66;
+    color: #C9D2E0;
+    border: 2px dashed #6C7E99;
+}
+
+QPushButton:focus {
+    border: 3px solid #5BC0EB;
 }
