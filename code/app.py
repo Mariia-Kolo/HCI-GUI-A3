@@ -188,7 +188,19 @@ class MainWindow(QMainWindow):
          #display game result after end 
         self.feedbackLabel.setText(self.game.round_result)
 
-
+    def show_feedback(self,message):
+        if("Player wins" in message):#Player Win Design
+            self.feedbackLabel.setText(f"✔ {message}")
+            self.feedbackLabel.setStyleSheet("background-color: #FFC857; color: #0B1F3A; border: 3px solid #FFF8F0;")
+        elif "Dealer wins" in message:#Dealer win design
+            self.feedbackLabel.setText(f"✖ {message}")
+            self.feedbackLabel.setStyleSheet("background-color: #B3261E; color: #FFFFFF; border: 3px solid #FFFFFF;")
+        elif "Push" in message:#Tie design
+            self.feedbackLabel.setText(f"= {message}")
+            self.feedbackLabel.setStyleSheet("background-color: #9DB0C9; color: #0B1F3A; border: 3px dashed #FFF8F0;")
+        else:#Players turn
+            self.feedbackLabel.setText(message)
+            self.feedbackLabel.setStyleSheet("background-color: #FFF8F0; color: #0B1F3A; border: 2px solid #FFF8F0;")
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
