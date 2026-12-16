@@ -1,9 +1,10 @@
 from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon, QPixmap
+from PyQt6.QtGui import  QPixmap
 import sys
 
 from game_logic import Game21
+
 
 class MainWindow(QMainWindow):
 
@@ -137,28 +138,26 @@ class MainWindow(QMainWindow):
     def add_card(self, layout, card_text):
         # Create a QLabel showing the card value and add it to the chosen layout.
         label = QLabel(card_text)
-        label.setProperty("card", True)
+        label.setProperty("card", True)#Marks the label as a card for the stylesheet
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)#Centres text
         if card_text=="??":
             label.setProperty("faceDown", True)#hidden 
-            card_back=QPixmap("assets/icons/Cardback.jpg")#Reference image: https://www.pinterest.com/designolohic/playing-card-back-designs/
-            card_back= card_back.scaledToWidth(72)#Kepeps image in shape
-            label.setPixmap(card_back)
-        elif card_text[-1] in "♥♦":
-            label.setProperty("redSuit", True)#hearts an diamond styling
+            pixmap=QPixmap("assets/images/Cardback.jpg")#Reference image: https://www.pinterest.com/designolohic/playing-card-back-designs/
+        else:
+            pixmap= QPixmap(card_file(card_text))
+        label.setPixmap(pixmap.scaledToWidth(72))#All cards remain the same size
         layout.addWidget(label)
-
 
       #Update dealer cards
     def update_dealer_cards(self, full=False):
         # Show dealer cards; hide the first card until revealed
         self.clear_layout(self.dealerCardsLayout)
 
-        for i, card in enumerate(self.game.dealer_hand):
-            if i == 0 and not full:
-                self.add_card(self.dealerCardsLayout, "??")   # face-down
+        for i, card in enumerate(self.game.dealer_hand):#Loops over the dealer cards 
+            if i == 0 and not full:#If it is the dealers first card and teh round is not over
+                self.add_card(self.dealerCardsLayout,"??")#add face-down card to dealers row
             else:
-                self.add_card(self.dealerCardsLayout, card)
+                self.add_card(self.dealerCardsLayout, card)#shows the visible cards
 
         #update dealer total score label
         self.dealerTotalScoreLabel.setText(f"Dealer Total: {self.game.dealer_total()}")
@@ -185,7 +184,7 @@ class MainWindow(QMainWindow):
         #ShortCuts
         self.hitButton.setShortcut("ctrl + H")#Hit button shortcut
         self.standButton.setShortcut("ctrl + S")#Stand button shortcut
-        self.newRoundButton.setShortCut("ctrl + N")#new Round button shortcut
+        self.newRoundButton.setShortcut("ctrl + N")#new Round button shortcut
         
 
 
@@ -196,7 +195,6 @@ class MainWindow(QMainWindow):
 
          #display game result after end 
         self.show_feedback(self.game.round_result)#Changed from setText to call method show_feedback 
-
 
 
     def show_feedback(self,message):#Allows different messages to display based on the result
@@ -212,6 +210,22 @@ class MainWindow(QMainWindow):
         else:#Players turn
             self.feedbackLabel.setText(message)
             self.feedbackLabel.setStyleSheet("background-color: #FFF8F0; color: #0B1F3A; border: 2px solid #FFF8F0;")
+
+def suit_name(symbol):#Turns a symbol into the words used for the images
+        if symbol == "♠":
+            return "spades"
+        elif symbol == "♥":
+            return "hearts"
+        elif symbol == "♦":
+            return "diamonds"
+        else:
+            return "clubs"
+
+def card_file(card_text):#Turns the card String to the image file path
+        rank = card_text[:-1]#Removes the suit symbol
+        suit = suit_name(card_text[-1])#gets the last character (suit symbol)
+        return "assets/images/card_" + suit + "_" + rank + ".png"#Naming pattern for all the 52 decks Image Reference: https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/tree/main
+
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
