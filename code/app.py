@@ -1,6 +1,7 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout
-from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout,QGraphicsOpacityEffect
+from PyQt6.QtCore import Qt, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import  QPixmap
+
 import sys
 
 from game_logic import Game21
@@ -145,8 +146,15 @@ class MainWindow(QMainWindow):
             pixmap=QPixmap("assets/images/Cardback.jpg")#Reference image: https://www.pinterest.com/designolohic/playing-card-back-designs/
         else:
             pixmap= QPixmap(card_file(card_text))
-        label.setPixmap(pixmap.scaledToWidth(72))#All cards remain the same size
+
+        if pixmap.isNull(): #Handle a missing image 
+            print("Missing image for card:", card_text)
+            label.setProperty("cardFallback", True)#CSS styling
+            label.setFixedSize(72, 100)#fixed size for card
+        else:
+            label.setPixmap(pixmap.scaledToWidth(72))#All cards remain the same size
         layout.addWidget(label)
+        self.fade_in(label)#calls method to perform transition when a card is added
 
       #Update dealer cards
     def update_dealer_cards(self, full=False):
@@ -187,7 +195,6 @@ class MainWindow(QMainWindow):
         self.newRoundButton.setShortcut("ctrl + N")#new Round button shortcut
         
 
-
     def end_round(self):
         #disable hit and stand buttons after end of round
         self.hitButton.setEnabled(False)
@@ -211,6 +218,16 @@ class MainWindow(QMainWindow):
             self.feedbackLabel.setText(message)
             self.feedbackLabel.setStyleSheet("background-color: #FFF8F0; color: #0B1F3A; border: 2px solid #FFF8F0;")
 
+    def fade_in(self, widget):#Takes any widget and fades it in
+            effect = QGraphicsOpacityEffect(widget)#Creates an opacity effect
+            widget.setGraphicsEffect(effect)#Applies the effect to the card
+            anim = QPropertyAnimation(effect, b"opacity", widget)#Creates the animation
+            anim.setDuration(400)#animation time
+            anim.setStartValue(0.0)#Opcaity goes from 0 (Invisible)
+            anim.setEndValue(1.0) #Opcaity goes from 1 (Visible)
+            anim.setEasingCurve(QEasingCurve.Type.InOutCubic)#Makes the fade start slowly and speed up and slow down at the end
+            anim.start()#Runs the animation
+            
 def suit_name(symbol):#Turns a symbol into the words used for the images
         if symbol == "♠":
             return "spades"
@@ -226,6 +243,7 @@ def card_file(card_text):#Turns the card String to the image file path
         suit = suit_name(card_text[-1])#gets the last character (suit symbol)
         return "assets/images/card_" + suit + "_" + rank + ".png"#Naming pattern for all the 52 decks Image Reference: https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards/tree/main
 
+    
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
