@@ -1,3 +1,4 @@
+/*Main window*/
 QMainWindow, QWidget#centalMainWidget{
     background-color: #0B1F3A;
 }
@@ -10,13 +11,40 @@ QLabel#sectionTitle {/*Section Title*/
     color: #FFC857;
     font-size: 26px;
     font-weight: bold;
-    padding-top: 6px;
+    margin-top: 18px;
 }
 QLabel#totalLabel {/*Score board*/
     font-size: 22px;
     font-weight: bold;
-    padding-bottom: 6px;
+    margin-bottom: 14px;
 }
+
+/*Side panel*/
+QWidget#sidePanel {
+    background-color: #132A4A;
+    border-right: 2px solid #FFC857;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+QLabel#panelTitle {
+    color: #FFC857;
+    font-size: 20px;
+    font-weight: bold;
+    padding-top: 6px;
+    padding-bottom: 4px;
+}
+
+QSpinBox#betSpinBox {
+    background-color: #FFF8F0;
+    color: #0B1F3A;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 2px solid #FFC857;
+}
+
 /*Buttons*/
 QPushButton {
     font-family: "Arial";
@@ -78,4 +106,16 @@ QLabel[cardFallback="true"]{/*Handle missing image*/
     border-radius: 10px;
     font-size: 24px;
     font-weight: bold;
+}
+
+QPushButton#restartGameButton {
+    background-color: #0B1F3A;
+    color: #FFF8F0;
+    border: 2px solid #FFF8F0;
+    font-size: 16px;
+    min-height: 38px;
+}
+
+QPushButton#restartGameButton:hover {
+    background-color: #1E3A66;
 }
