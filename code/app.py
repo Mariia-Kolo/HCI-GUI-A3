@@ -1,10 +1,60 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout,QGraphicsOpacityEffect
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout,QGraphicsOpacityEffect, QSpinBox
 from PyQt6.QtCore import Qt, QPropertyAnimation, QEasingCurve
 from PyQt6.QtGui import  QPixmap
 
 import sys
 
 from game_logic import Game21
+
+class SidePanelWidget(QWidget):
+    """left side panel with stats at the top and money/betting at the bottom"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("sidePanel")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        layout = QVBoxLayout(self)
+
+        # Stats section (top)
+        statsTitle = QLabel("Statistics")
+        statsTitle.setObjectName("panelTitle")
+        self.winsLabel = QLabel("Wins: 0")
+        self.lossesLabel = QLabel("Losses: 0")
+        self.tiesLabel = QLabel("Ties: 0")
+
+        layout.addWidget(statsTitle)
+        layout.addWidget(self.winsLabel)
+        layout.addWidget(self.lossesLabel)
+        layout.addWidget(self.tiesLabel)
+
+        # Push money section to the bottom of the panel
+        layout.addStretch(1)
+
+        # Money & betting section (bottom)
+        moneyTitle = QLabel("Money & Betting")
+        moneyTitle.setObjectName("panelTitle")
+        self.initialMoneyLabel = QLabel("Initial: 1000")
+        self.currentMoneyLabel = QLabel("Current: 1000")
+        self.currentBetLabel = QLabel("Current Bet: 100")
+
+        betInputLabel = QLabel("Set Bet (min 100):")
+        self.betSpinBox = QSpinBox()
+        self.betSpinBox.setObjectName("betSpinBox")
+        self.betSpinBox.setRange(100, 1000)
+        self.betSpinBox.setSingleStep(100)
+        self.betSpinBox.setValue(100)
+
+        self.restartGameButton = QPushButton("Restart Game")
+        self.restartGameButton.setObjectName("restartGameButton")
+
+        layout.addWidget(moneyTitle)
+        layout.addWidget(self.initialMoneyLabel)
+        layout.addWidget(self.currentMoneyLabel)
+        layout.addWidget(self.currentBetLabel)
+        layout.addWidget(betInputLabel)
+        layout.addWidget(self.betSpinBox)
+        layout.addWidget(self.restartGameButton)
 
 
 class MainWindow(QMainWindow):
@@ -14,26 +64,34 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Game of 21")
 
         # set the windows dimensions
-        self.setGeometry(200, 200, 400, 400)
+        self.setGeometry(200, 200, 820, 560)
 
         self.game = Game21()
 
         self.initUI()
 
     def initUI(self):
-        #creating and arranging all the widgets and layout
-        mainLayout = QVBoxLayout() #main vertical layout
+        # outer layout: left panel + main game area
+        outerLayout = QHBoxLayout()
+        centralMainWidget = QWidget()
+        centralMainWidget.setObjectName("centralMainWidget")
+        centralMainWidget.setLayout(outerLayout)
+        self.setCentralWidget(centralMainWidget)
 
-        centralMainWidget = QWidget() #main widget to hold all the widgets
-        centralMainWidget.setObjectName("centralMainWidget")# Allows styling 
-        centralMainWidget.setLayout(mainLayout) #set layout for main widget
-        self.setCentralWidget(centralMainWidget) #add main widget to window
-        
+        # left side panel (stats on top, money on bottom)
+        self.sidePanel = SidePanelWidget(self)
+        self.sidePanel.betSpinBox.valueChanged.connect(self.on_bet_changed)
+        self.sidePanel.restartGameButton.clicked.connect(self.on_restart_game)
+        outerLayout.addWidget(self.sidePanel)
+
+        # main game vertical layout on the right
+        mainLayout = QVBoxLayout()
+        outerLayout.addLayout(mainLayout, stretch=1)
+
         #Dealer Section with cards
         self.dealerCardsLayout = QHBoxLayout() #horizontal layout for dealers cards section
         dealerLabel =  QLabel("Dealer") #label of section
         dealerLabel.setObjectName("sectionTitle")
-
         self.dealerTotalScoreLabel  = QLabel("Dealer Total: 0") #display dealer score
         self.dealerTotalScoreLabel.setObjectName("totalLabel")
 
@@ -65,9 +123,15 @@ class MainWindow(QMainWindow):
         self.standButton.clicked.connect(self.on_stand) #stand
         self.newRoundButton.clicked.connect(self.on_new_round) #New Round
 
+        #Shortcuts
+        self.hitButton.setShortcut("ctrl+h")
+        self.standButton.setShortcut("ctrl+s")
+        self.newRoundButton.setShortcut("ctrl+n")
+
         #Feedback - displays messages and results 
         self.feedbackLabel = QLabel("Your turn")
         self.feedbackLabel.setObjectName("feedbackLabel")#Style fedback Label
+        self.feedbackLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         #Add widgets to main layout      
         #Dealer label, cards and total score label
@@ -75,23 +139,26 @@ class MainWindow(QMainWindow):
         mainLayout.addLayout(self.dealerCardsLayout)
         mainLayout.addWidget(self.dealerTotalScoreLabel)
 
+        mainLayout.addSpacing(35)
+
+
         #Player label, cards and total score label
         mainLayout.addWidget(playerLabel)
         mainLayout.addLayout(self.playerCardsLayout)
         mainLayout.addWidget(self.playerTotalScoreLabel)
 
-        #adding horizontal layout with buttons
-        mainLayout.addLayout(buttonsLayout)
+        mainLayout.addSpacing(15)
+
         #feedback label
         mainLayout.addWidget(self.feedbackLabel)
-
+        #adding horizontal layout with buttons
+        mainLayout.addLayout(buttonsLayout)
 
         #prepare new layout for round
         self.new_round_setup()
 
         self.feedbackLabel.setObjectName("feedbackLabel")#Styles banner
         self.feedbackLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)#Align the message to center
-
 
 
     # BUTTON ACTIONS
@@ -119,10 +186,29 @@ class MainWindow(QMainWindow):
             self.update_dealer_cards(full=True) #display all dealer cards 
             self.end_round()
 
+    #let the user define bet 
+    def on_bet_changed(self, value):
+        if self.game.round_state == self.game.PLAYER_TURN:
+            self.game.set_bet(value)
+            self.update_money_display()
+    
+
+
      #New Round - start new round and setup new one 
     def on_new_round(self):
-        self.game.new_round() #start new round 
+        bet = self.sidePanel.betSpinBox.value()
+        if not self.game.place_bet_and_start_round(bet):
+            self.show_feedback("Not enough money! Reset to play.")
+            return
         self.new_round_setup() #new round setup 
+
+    def on_restart_game(self):
+        self.game.reset_game_state()
+        self.sidePanel.betSpinBox.setEnabled(True)
+        self.sidePanel.betSpinBox.setMaximum(max(self.game.min_bet, self.game.balance))
+        self.sidePanel.betSpinBox.setValue(self.game.min_bet)
+        self.new_round_setup()
+        self.show_feedback("Game restarted. Your turn")
 
     # HELPER METHODS
 
@@ -135,7 +221,7 @@ class MainWindow(QMainWindow):
             if widget:
                 widget.deleteLater()
 
-        #Add card
+    #Add card
     def add_card(self, layout, card_text):
         # Create a QLabel showing the card value and add it to the chosen layout.
         label = QLabel(card_text)
@@ -153,10 +239,11 @@ class MainWindow(QMainWindow):
             label.setFixedSize(72, 100)#fixed size for card
         else:
             label.setPixmap(pixmap.scaledToWidth(72))#All cards remain the same size
+        
         layout.addWidget(label)
         self.fade_in(label)#calls method to perform transition when a card is added
 
-      #Update dealer cards
+    #Update dealer cards
     def update_dealer_cards(self, full=False):
         # Show dealer cards; hide the first card until revealed
         self.clear_layout(self.dealerCardsLayout)
@@ -169,6 +256,26 @@ class MainWindow(QMainWindow):
 
         #update dealer total score label
         self.dealerTotalScoreLabel.setText(f"Dealer Total: {self.game.dealer_total()}")
+
+    #keep record of stats after new round started 
+    def update_stats_display(self):
+        stats = self.game.get_stats_summary()
+        self.sidePanel.winsLabel.setText(f"Wins: {stats['wins']}")
+        self.sidePanel.lossesLabel.setText(f"Losses: {stats['losses']}")
+        self.sidePanel.tiesLabel.setText(f"Ties: {stats['ties']}")
+
+    #keep money and bets relecvant each round
+    def update_money_display(self):
+        money = self.game.get_money_summary()
+        self.sidePanel.initialMoneyLabel.setText(f"Initial: {money['initial']}")
+        self.sidePanel.currentMoneyLabel.setText(f"Current: {money['current']}")
+        self.sidePanel.currentBetLabel.setText(f"Current Bet: {money['bet']}")
+
+        if money["current"] >= self.game.min_bet:
+            self.sidePanel.betSpinBox.setEnabled(True)
+            self.sidePanel.betSpinBox.setMaximum(money["current"])
+        else:
+            self.sidePanel.betSpinBox.setEnabled(False)
 
     def new_round_setup(self):
         #clear player cards from previous round
@@ -186,14 +293,9 @@ class MainWindow(QMainWindow):
             self.add_card(self.playerCardsLayout, card)
 
         #enable hit and stand buttons
+        can_play = self.game.balance >= self.game.min_bet
         self.hitButton.setEnabled(True)
         self.standButton.setEnabled(True)
-
-        #ShortCuts
-        self.hitButton.setShortcut("ctrl + H")#Hit button shortcut
-        self.standButton.setShortcut("ctrl + S")#Stand button shortcut
-        self.newRoundButton.setShortcut("ctrl + N")#new Round button shortcut
-        
 
     def end_round(self):
         #disable hit and stand buttons after end of round
@@ -203,6 +305,9 @@ class MainWindow(QMainWindow):
          #display game result after end 
         self.show_feedback(self.game.round_result)#Changed from setText to call method show_feedback 
 
+        #display final stats 
+        self.update_stats_display()
+        self.update_money_display()
 
     def show_feedback(self,message):#Allows different messages to display based on the result
         if("Player wins" in message):#Player Win Design
@@ -247,8 +352,11 @@ def card_file(card_text):#Turns the card String to the image file path
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    with open("assets/style.qss", "r") as f:
-        app.setStyleSheet(f.read()) 
+    try:
+        with open("assets/style.qss", "r") as f:
+            app.setStyleSheet(f.read()) 
+    except FileNotFoundError:
+        pass
     # macOS only fix for icons appearing
     app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
 
