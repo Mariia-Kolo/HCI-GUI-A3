@@ -54,6 +54,7 @@ class SidePanelWidget(QWidget):
         layout.addWidget(self.currentBetLabel)
         layout.addWidget(betInputLabel)
         layout.addWidget(self.betSpinBox)
+        layout.addSpacing(10)
         layout.addWidget(self.restartGameButton)
 
 
