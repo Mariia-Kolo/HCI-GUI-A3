@@ -13,8 +13,81 @@ class Game21:
     DEALER_TURN = "dealer_turn"
     ROUND_OVER = "round_over"
 
-    def __init__(self):
-        """start a new round with two cards in each hand"""
+    def __init__(self, initial_balance=1000, min_bet=100):
+        """start a new game with stats, betting balance, and opening hands"""
+        self.initial_balance = initial_balance
+        self.min_bet = min_bet
+        self.balance = initial_balance
+        self.current_bet = min_bet
+
+        self.wins = 0
+        self.losses = 0
+        self.ties = 0
+
+        self.new_round()
+
+
+    def set_bet(self, amount):
+        """validate and set the current bet (minimum 100, up to current balance)"""
+        if self.balance < self.min_bet:
+            self.current_bet = 0
+            return False
+
+        if amount < self.min_bet:
+            amount = self.min_bet
+        elif amount > self.balance:
+            amount = self.balance
+
+        self.current_bet = int(amount)
+        return True
+
+    def place_bet_and_start_round(self, amount=None):
+        """apply the chosen bet and start a new round"""
+        if amount is not None:
+            if not self.set_bet(amount):
+                return False
+        elif self.balance < self.min_bet:
+            return False
+
+        self.new_round()
+        return True
+
+    def record_outcome(self, result_text):
+        """update wins/losses/ties and adjust balance based on round result"""
+        if not result_text:
+            return
+        if "Player wins" in result_text:
+            self.wins += 1
+            self.balance += self.current_bet
+        elif "Dealer wins" in result_text:
+            self.losses += 1
+            self.balance -= self.current_bet
+        else:
+            self.ties += 1
+
+    def get_money_summary(self):
+        """return initial balance, current balance, and active bet"""
+        return {
+            "initial": self.initial_balance,
+            "current": self.balance,
+            "bet": self.current_bet,
+        }
+
+    def get_stats_summary(self):
+        """return win, loss, and tie counts"""
+        return {
+            "wins": self.wins,
+            "losses": self.losses,
+            "ties": self.ties,
+        }
+
+    def reset_game_state(self):
+        """reset balance to initial amount and clear stats"""
+        self.balance = self.initial_balance
+        self.current_bet = self.min_bet
+        self.wins = 0
+        self.losses = 0
+        self.ties = 0
         self.new_round()
 
     def new_round(self):
@@ -23,6 +96,13 @@ class Game21:
         ``deck_position`` points to the next card. this also resets the hands
         the turn the result and the dealer card reveal.
         """
+        if self.balance >= self.min_bet and (
+            self.current_bet < self.min_bet or self.current_bet > self.balance
+        ):
+            self.current_bet = min(self.min_bet, self.balance)
+        elif self.balance < self.min_bet:
+            self.current_bet = 0
+
         self.deck = self.create_deck()
         random.shuffle(self.deck)
         self.deck_position = 0
@@ -199,4 +279,5 @@ class Game21:
         self.round_state = self.ROUND_OVER
         self.current_turn = None
         self.round_result = result
+        self.record_outcome(result)
         return result
